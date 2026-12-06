@@ -4,7 +4,9 @@ A real-time chat app built with Node.js, Express and Socket.io.
 
 ## Features
 - Real-time messaging
-- - Message timestamps
+- Message timestamps
+- Message timestamps
+- Typing indicator
 - Multiple users at the same time
 - Simple and clean interface
 
