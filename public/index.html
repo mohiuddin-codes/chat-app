@@ -41,12 +41,13 @@
       input.value = '';
     });
 
-    socket.on('chat message', (data) => {
-      const li = document.createElement('li');
-      li.textContent = data.name + ': ' + data.text;
-      messages.appendChild(li);
-      messages.scrollTop = messages.scrollHeight;
-    });
+     socket.on('chat message', (data) => {
+  const li = document.createElement('li');
+  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  li.textContent = '[' + time + '] ' + data.name + ': ' + data.text;
+  messages.appendChild(li);
+  messages.scrollTop = messages.scrollHeight;
+});
   </script>
 </body>
 </html>
