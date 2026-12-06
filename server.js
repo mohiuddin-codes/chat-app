@@ -9,17 +9,24 @@ const io = new Server(server);
 app.use(express.static('public'));
 
 io.on('connection', (socket) => {
-  console.log('একজন ইউজার যুক্ত হয়েছে');
+  console.log(' A user connected');
 
   socket.on('chat message', (data) => {
     io.emit('chat message', data);
   });
+  socket.on('typing', (name) => {
+  socket.broadcast.emit('typing', name);
+});
+
+socket.on('stop typing', () => {
+  socket.broadcast.emit('stop typing');
+});
 
   socket.on('disconnect', () => {
-    console.log('একজন ইউজার চলে গেছে');
+    console.log(' A user disconnected');
   });
 });
 
 server.listen(3000, () => {
-  console.log('সার্ভার চলছে: http://localhost:3000');
+  console.log(' Server running at http://localhost:3000');
 });

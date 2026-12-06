@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>চ্যাট অ্যাপ</title>
+  <title>Chat App</title>
   <style>
     body { font-family: Arial, sans-serif; margin: 0; background: #f0f2f5; }
     #chat { max-width: 500px; margin: 20px auto; background: white; border-radius: 8px; overflow: hidden; }
@@ -18,36 +18,57 @@
 </head>
 <body>
   <div id="chat">
-    <h2>💬 চ্যাট অ্যাপ</h2>
+    <h2>💬 Chat App</h2>
     <ul id="messages"></ul>
+    <div id="typing" style="padding: 0 12px; height: 20px; font-size: 13px; color: gray;"></div>
     <form id="form">
-      <input id="name" placeholder="তোমার নাম" required>
-      <input id="input" placeholder="মেসেজ লেখো..." autocomplete="off" required>
-      <button>পাঠাও</button>
+      <input id="name" placeholder="Your Name" required>
+      <input id="input" placeholder="Type a message..." autocomplete="off" required>
+      <button>Send</button>
     </form>
   </div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script>
-    const socket = io();
-    const form = document.getElementById('form');
-    const input = document.getElementById('input');
-    const nameInput = document.getElementById('name');
-    const messages = document.getElementById('messages');
+   
+<script>
+  const socket = io();
+  const form = document.getElementById('form');
+  const input = document.getElementById('input');
+  const nameInput = document.getElementById('name');
+  const messages = document.getElementById('messages');
+  const typing = document.getElementById('typing');
+  let typingTimeout;
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      socket.emit('chat message', { name: nameInput.value, text: input.value });
-      input.value = '';
-    });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    socket.emit('chat message', { name: nameInput.value, text: input.value });
+    socket.emit('stop typing');
+    input.value = '';
+  });
 
-     socket.on('chat message', (data) => {
-  const li = document.createElement('li');
-  const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  li.textContent = '[' + time + '] ' + data.name + ': ' + data.text;
-  messages.appendChild(li);
-  messages.scrollTop = messages.scrollHeight;
-});
-  </script>
+  socket.on('chat message', (data) => {
+    const li = document.createElement('li');
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    li.textContent = '[' + time + '] ' + data.name + ': ' + data.text;
+    messages.appendChild(li);
+    messages.scrollTop = messages.scrollHeight;
+  });
+
+  input.addEventListener('input', () => {
+    socket.emit('typing', nameInput.value || 'Someone');
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => {
+      socket.emit('stop typing');
+    }, 1000);
+  });
+
+  socket.on('typing', (name) => {
+    typing.textContent = name + ' is typing...';
+  });
+
+  socket.on('stop typing', () => {
+    typing.textContent = '';
+  });
+</script>
 </body>
 </html>
